@@ -23,7 +23,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: workspace
-        run: npm ci
+        run: npm install
 
       - name: Install browser engine
         working-directory: workspace
