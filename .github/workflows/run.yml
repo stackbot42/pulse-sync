@@ -1,0 +1,36 @@
+name: sync
+on:
+  schedule:
+    - cron: '30 8 * * *'   # 2:00 PM IST daily (8:30 UTC)
+  workflow_dispatch:         # Also allows manual trigger from GitHub UI
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Clone workspace
+        env:
+          TOKEN: ${{ secrets.PAT }}
+        run: |
+          git clone https://$TOKEN@github.com/stackbot42/qw-pulse.git workspace
+
+      - name: Install dependencies
+        working-directory: workspace
+        run: npm ci
+
+      - name: Install browser engine
+        working-directory: workspace
+        run: npx playwright install chromium --with-deps
+
+      - name: Run
+        working-directory: workspace
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+        run: node scraper.js
