@@ -1,0 +1,33 @@
+name: workday-test
+on:
+  workflow_dispatch:   # started by hand only
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Clone workspace
+        env:
+          TOKEN: ${{ secrets.PAT }}
+        run: |
+          git clone https://$TOKEN@github.com/stackbot42/qw-pulse.git workspace
+
+      - name: Install dependencies
+        working-directory: workspace
+        run: npm install
+
+      - name: Install browser engine
+        working-directory: workspace
+        run: npx playwright install chromium --with-deps
+
+      # no INGEST_URL here, so nothing can be saved
+      - name: Test
+        working-directory: workspace
+        run: node workday-test.js
